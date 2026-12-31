@@ -277,6 +277,45 @@
       filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.7));
     }
 
+    /* Glowing Red Corner Brackets */
+    .player-bezel-wrap {
+      position: relative;
+      padding: 4px;
+    }
+
+    .bezel-bracket {
+      position: absolute;
+      width: 24px;
+      height: 24px;
+      border: 2.5px solid #ef4444;
+      pointer-events: none;
+      z-index: 10;
+      filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.85));
+    }
+
+    .bezel-bracket.tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 6px; }
+    .bezel-bracket.tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 6px; }
+    .bezel-bracket.bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 6px; }
+    .bezel-bracket.br { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 6px; }
+
+    /* Pulsing Live Dot */
+    .live-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 9999px;
+      background-color: #ef4444;
+      margin-right: 6px;
+      vertical-align: middle;
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.9);
+      animation: livePulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.8); }
+    }
+
     /* Status Pill Bar */
     .status-pill {
       background: linear-gradient(180deg, #1b1416 0%, #100c0d 100%);
@@ -370,11 +409,17 @@
       <section class="lg:col-span-7 flex flex-col">
 
         <!-- Chamfered Video Frame -->
-        <div class="player-bezel">
-          <div class="player-bezel-inner">
-            <div id="player"></div>
+        <div class="player-bezel-wrap">
+            <span class="bezel-bracket tl"></span>
+            <span class="bezel-bracket tr"></span>
+            <span class="bezel-bracket bl"></span>
+            <span class="bezel-bracket br"></span>
+            <div class="player-bezel">
+              <div class="player-bezel-inner">
+                <div id="player"></div>
+              </div>
+            </div>
           </div>
-        </div>
 
         <!-- Scrubber & Timestamps -->
         <div class="mt-4 px-1">
@@ -425,7 +470,10 @@
         <div class="status-pill rounded-full px-4 py-2 flex items-center justify-between text-[11px] font-semibold tracking-wider uppercase text-zinc-300">
           <span><span id="totalSongs">0</span> SONGS</span>
           <span class="text-zinc-600">|</span>
-          <span id="playerStatus" class="text-white">NOT PLAYING</span>
+          <span class="flex items-center">
+            <span id="liveDot" class="live-dot hidden"></span>
+            <span id="playerStatus" class="text-white">NOT PLAYING</span>
+          </span>
           <span class="text-zinc-600">|</span>
           <span id="statusTime" class="tabular-nums">0:00 / 0:00</span>
         </div>
@@ -652,16 +700,24 @@
           updateMixPlaylist(mixLoadVersion);
         }
 
+        const videoData = player.getVideoData();
+        const liveDot = document.getElementById('liveDot');
         const index = playlistItems.findIndex(item => item.snippet.resourceId.videoId === videoId);
+
         if (index >= 0) {
           currentVideoIndex = index;
           currentVideoTitle.textContent = playlistItems[index].snippet.title;
           currentVideoChannel.textContent = playlistItems[index].snippet.videoOwnerChannelTitle || 'Unknown';
           updatePlaylistUI();
           updatePlaylistInfo();
+        } else if (videoData && videoData.title) {
+          // Show the real song title/artist immediately while the Mix queue is still loading
+          currentVideoTitle.textContent = videoData.title;
+          currentVideoChannel.textContent = videoData.author || 'YouTube';
         }
 
         playerStatus.textContent = 'PLAYING';
+        if (liveDot) liveDot.classList.remove('hidden');
         playPauseBtn.innerHTML = '<i class="fas fa-pause text-2xl"></i>';
         waveformEl.classList.add('playing');
 
@@ -672,7 +728,9 @@
           setupMediaSession();
         }
       } else if (event.data === YT.PlayerState.PAUSED) {
+        const liveDot = document.getElementById('liveDot');
         playerStatus.textContent = 'PAUSED';
+        if (liveDot) liveDot.classList.add('hidden');
         playPauseBtn.innerHTML = '<i class="fas fa-play text-2xl ml-1"></i>';
         waveformEl.classList.remove('playing');
 
