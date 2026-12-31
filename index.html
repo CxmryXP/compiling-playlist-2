@@ -495,13 +495,8 @@
 
       <!-- Right / Bottom: Playlist Queue -->
       <section class="lg:col-span-5 flex flex-col mt-16 lg:mt-0">
-        <div class="flex items-center justify-between mb-2.5 px-1">
+        <div class="flex items-center justify-center mb-2.5 px-1">
           <h3 class="text-base font-bold text-white tracking-wide">Playlist Queue</h3>
-          <div class="flex items-center gap-3 text-xs font-medium">
-            <button id="sortByTitle" class="text-red-400 hover:text-red-300 transition">Title</button>
-            <span class="text-zinc-600">|</span>
-            <button id="sortByDate" class="text-red-400 hover:text-red-300 transition">Date Added</button>
-          </div>
         </div>
 
         <div id="playlistContainer" class="rounded-xl overflow-y-auto bg-[#110c0e]/90 border border-white/5" style="max-height: 460px;">
@@ -537,8 +532,6 @@
     const nextBtn = document.getElementById('nextBtn');
     const loopBtn = document.getElementById('loopBtn');
     const shuffleBtn = document.getElementById('shuffleBtn');
-    const sortByTitleBtn = document.getElementById('sortByTitle');
-    const sortByDateBtn = document.getElementById('sortByDate');
     const playlistContainer = document.getElementById('playlistContainer');
     const currentVideoTitle = document.getElementById('currentVideoTitle');
     const currentVideoChannel = document.getElementById('currentVideoChannel');
