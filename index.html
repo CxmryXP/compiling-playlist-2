@@ -697,11 +697,15 @@
       }
 
       isYouTubeMix = playlistId.startsWith('RD');
-      if (isYouTubeMix) {
+        if (isYouTubeMix) {
         loadYouTubeMix(playlistId);
-      } else {
+        } else {
+        // Start playing immediately inside the click gesture so Safari/Chrome allow autoplay
+        if (player && player.loadPlaylist) {
+            player.loadPlaylist({ list: playlistId, listType: 'playlist', index: 0 });
+        }
         fetchPlaylist(playlistId);
-      }
+        }
     });
 
     function extractPlaylistId(url) {
