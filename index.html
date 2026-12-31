@@ -339,7 +339,7 @@
           type="text"
           id="playlistUrl"
           placeholder="Enter YouTube Playlist URL"
-          class="cockpit-input flex-1 px-3.5 py-2.5 rounded-lg text-sm"
+          class="cockpit-input flex-1 px-3 py-2.5 rounded-lg text-sm placeholder:text-[11px] sm:placeholder:text-sm"
         >
         <button
           id="loadPlaylist"
@@ -683,13 +683,7 @@
       }
     }
 
-    loadPlaylistBtn.addEventListener('click', () => {
-      const url = playlistUrlInput.value.trim();
-      if (!url) {
-        showError('Please enter a YouTube playlist URL');
-        return;
-      }
-
+    function startLoadingPlaylist(url) {
       playlistId = extractPlaylistId(url);
       if (!playlistId) {
         showError('Invalid YouTube playlist URL');
@@ -697,15 +691,26 @@
       }
 
       isYouTubeMix = playlistId.startsWith('RD');
-        if (isYouTubeMix) {
+      if (isYouTubeMix) {
         loadYouTubeMix(playlistId);
-        } else {
+      } else {
         // Start playing immediately inside the click gesture so Safari/Chrome allow autoplay
         if (player && player.loadPlaylist) {
-            player.loadPlaylist({ list: playlistId, listType: 'playlist', index: 0 });
+          player.loadPlaylist({ list: playlistId, listType: 'playlist', index: 0 });
         }
         fetchPlaylist(playlistId);
-        }
+      }
+    }
+
+    loadPlaylistBtn.addEventListener('click', () => {
+      const url = playlistUrlInput.value.trim();
+      if (!url) {
+        showError('Please enter a YouTube playlist URL');
+        return;
+      }
+      englishPresetBtn.classList.remove('active');
+      arabicPresetBtn.classList.remove('active');
+      startLoadingPlaylist(url);
     });
 
     function extractPlaylistId(url) {
@@ -1068,15 +1073,17 @@
     englishPresetBtn.addEventListener('click', () => {
       englishPresetBtn.classList.add('active');
       arabicPresetBtn.classList.remove('active');
-      playlistUrlInput.value = ENGLISH_PLAYLIST_URL;
-      loadPlaylistBtn.click();
+      playlistUrlInput.value = '';
+      playlistUrlInput.placeholder = 'English Mix Active — Paste URL to switch';
+      startLoadingPlaylist(ENGLISH_PLAYLIST_URL);
     });
 
     arabicPresetBtn.addEventListener('click', () => {
       arabicPresetBtn.classList.add('active');
       englishPresetBtn.classList.remove('active');
-      playlistUrlInput.value = ARABIC_PLAYLIST_URL;
-      loadPlaylistBtn.click();
+      playlistUrlInput.value = '';
+      playlistUrlInput.placeholder = 'Arabic Playlist Active — Paste URL to switch';
+      startLoadingPlaylist(ARABIC_PLAYLIST_URL);
     });
 
     sortByTitleBtn.addEventListener('click', sortByTitle);
