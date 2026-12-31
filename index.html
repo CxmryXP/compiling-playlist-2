@@ -235,7 +235,18 @@
       transition: all 0.18s ease;
     }
 
-    .btn-skip:hover {
+    @media (hover: hover) {
+      .btn-skip:hover {
+        border-color: #dc2626;
+        box-shadow: 0 0 12px rgba(220, 38, 38, 0.35);
+      }
+
+      .btn-play-main:hover {
+        box-shadow: 0 0 32px rgba(239, 68, 68, 0.8), inset 0 0 18px rgba(239, 68, 68, 0.5);
+      }
+    }
+
+    .btn-skip.btn-glow {
       border-color: #dc2626;
       box-shadow: 0 0 12px rgba(220, 38, 38, 0.35);
     }
@@ -255,7 +266,7 @@
       transition: all 0.18s ease;
     }
 
-    .btn-play-main:hover {
+    .btn-play-main.btn-glow {
       box-shadow: 0 0 32px rgba(239, 68, 68, 0.8), inset 0 0 18px rgba(239, 68, 68, 0.5);
     }
 
@@ -285,18 +296,18 @@
 
     .bezel-bracket {
       position: absolute;
-      width: 24px;
-      height: 24px;
+      width: 28px;
+      height: 28px;
       border: 2.5px solid #ef4444;
       pointer-events: none;
       z-index: 10;
       filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.85));
     }
 
-    .bezel-bracket.tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 6px; }
-    .bezel-bracket.tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 6px; }
-    .bezel-bracket.bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 6px; }
-    .bezel-bracket.br { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 6px; }
+    .bezel-bracket.tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 16px; }
+    .bezel-bracket.tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 16px; }
+    .bezel-bracket.bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 16px; }
+    .bezel-bracket.br { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 16px; }
 
     /* Pulsing Live Dot */
     .live-dot {
@@ -1157,6 +1168,18 @@
       } else if (e.code === 'ArrowLeft') {
         prevBtn.click();
       }
+    });
+
+    // Auto-clear button glow 2 seconds after tap/click
+    document.querySelectorAll('.btn-skip, .btn-play-main').forEach(btn => {
+      btn.addEventListener('click', () => {
+        btn.classList.add('btn-glow');
+        clearTimeout(btn._glowTimer);
+        btn._glowTimer = setTimeout(() => {
+          btn.classList.remove('btn-glow');
+          btn.blur();
+        }, 2000);
+      });
     });
   </script>
 </body>
