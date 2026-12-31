@@ -279,8 +279,10 @@
       transition: all 0.2s ease;
     }
 
-    .icon-toggle:hover {
-      color: #e6dcdc;
+    @media (hover: hover) {
+      .icon-toggle:hover {
+        color: #e6dcdc;
+      }
     }
 
     .icon-toggle.active {
@@ -1180,6 +1182,10 @@
           btn.blur();
         }, 2000);
       });
+    });
+    // Clear sticky focus on Shuffle/Loop buttons on mobile
+    document.querySelectorAll('.icon-toggle').forEach(btn => {
+      btn.addEventListener('click', () => btn.blur());
     });
   </script>
 </body>
