@@ -15,12 +15,12 @@
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg-obsidian: #0a0809;
-      --bg-card: #120e10;
-      --border-crimson: rgba(220, 38, 38, 0.35);
+      --bg-obsidian: #080809;
+      --bg-card: #111113;
+      --border-crimson: rgba(220, 38, 38, 0.4);
       --crimson: #dc2626;
-      --crimson-glow: rgba(220, 38, 38, 0.55);
-      --burgundy-dark: #450a0a;
+      --crimson-glow: rgba(220, 38, 38, 0.25);
+      --burgundy-dark: #1c1012;
     }
 
     * {
@@ -31,23 +31,21 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background-color: var(--bg-obsidian);
       background-image:
-        radial-gradient(circle at 50% 0%, rgba(153, 27, 27, 0.28) 0%, transparent 48%),
-        radial-gradient(circle at 50% 42%, rgba(127, 29, 29, 0.16) 0%, transparent 55%),
         repeating-linear-gradient(
           45deg,
-          rgba(255, 255, 255, 0.015) 0px,
-          rgba(255, 255, 255, 0.015) 2px,
-          transparent 2px,
-          transparent 6px
+          rgba(255, 255, 255, 0.012) 0px,
+          rgba(255, 255, 255, 0.012) 1px,
+          transparent 1px,
+          transparent 5px
         ),
         repeating-linear-gradient(
           -45deg,
-          rgba(0, 0, 0, 0.35) 0px,
-          rgba(0, 0, 0, 0.35) 2px,
-          transparent 2px,
-          transparent 6px
+          rgba(0, 0, 0, 0.4) 0px,
+          rgba(0, 0, 0, 0.4) 1px,
+          transparent 1px,
+          transparent 5px
         );
-      color: #f3ecec;
+      color: #ececef;
       min-height: 100vh;
     }
 
@@ -57,56 +55,56 @@
     }
 
     .title-glow {
-      text-shadow: 0 0 18px rgba(220, 38, 38, 0.65), 0 0 4px rgba(255, 255, 255, 0.25);
+      text-shadow: 0 1px 8px rgba(0, 0, 0, 0.8);
     }
 
     .cockpit-bar {
-      background: linear-gradient(180deg, rgba(69, 10, 10, 0.45) 0%, rgba(18, 12, 14, 0.92) 100%);
-      border-top: 1px solid rgba(220, 38, 38, 0.45);
-      border-bottom: 1px solid rgba(220, 38, 38, 0.45);
-      box-shadow: 0 0 24px rgba(153, 27, 27, 0.25);
+      background: #101012;
+      border-top: 1px solid #242428;
+      border-bottom: 1px solid #242428;
+      box-shadow: none;
     }
 
     .cockpit-input {
-      background: rgba(10, 8, 9, 0.85);
-      border: 1px solid #3f2226;
-      color: #f5f0f0;
+      background: #161619;
+      border: 1px solid #2c2c31;
+      color: #f0f0f3;
       transition: all 0.2s ease;
     }
 
     .cockpit-input::placeholder {
-      color: #8c767a;
+      color: #6f6f76;
     }
 
     .cockpit-input:focus {
       outline: none;
-      border-color: #dc2626;
-      box-shadow: 0 0 12px rgba(220, 38, 38, 0.35);
+      border-color: #991b1b;
+      box-shadow: 0 0 0 1px rgba(153, 27, 27, 0.4);
     }
 
     .btn-load {
-      background: linear-gradient(180deg, #88131d 0%, #4c090e 100%);
-      border: 1px solid #dc2626;
-      box-shadow: 0 0 14px rgba(220, 38, 38, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      background: #18181b;
+      border: 1px solid rgba(220, 38, 38, 0.55);
+      box-shadow: none;
       transition: all 0.2s ease;
     }
 
     .btn-load:hover {
-      background: linear-gradient(180deg, #a31622 0%, #630c12 100%);
-      box-shadow: 0 0 18px rgba(220, 38, 38, 0.6);
+      background: #231416;
+      border-color: #dc2626;
     }
 
     .preset-pill {
-      background: rgba(24, 18, 20, 0.9);
-      border: 1px solid #3a2327;
+      background: #151518;
+      border: 1px solid #2b2b30;
       transition: all 0.2s ease;
     }
 
     .preset-pill:hover,
     .preset-pill.active {
-      border-color: #dc2626;
-      box-shadow: 0 0 12px rgba(220, 38, 38, 0.3);
-      background: rgba(45, 16, 20, 0.9);
+      border-color: rgba(220, 38, 38, 0.65);
+      box-shadow: 0 0 8px rgba(220, 38, 38, 0.18);
+      background: #1e1517;
     }
 
     .preset-dot {
@@ -125,15 +123,15 @@
     .player-bezel {
       position: relative;
       padding: 10px;
-      background: linear-gradient(145deg, #271d20 0%, #0d090b 50%, #24181b 100%);
+      background: linear-gradient(145deg, #1b1b1e 0%, #0a0a0c 50%, #19191c 100%);
       clip-path: polygon(
         18px 0%, calc(100% - 18px) 0%,
         100% 18px, 100% calc(100% - 18px),
         calc(100% - 18px) 100%, 18px 100%,
         0% calc(100% - 18px), 0% 18px
       );
-      border: 1px solid rgba(220, 38, 38, 0.45);
-      box-shadow: 0 0 28px rgba(153, 27, 27, 0.28);
+      border: 1px solid #2b2b30;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.65);
     }
 
     .player-bezel-inner {
@@ -221,27 +219,28 @@
       width: 48px;
       height: 48px;
       border-radius: 9999px;
-      background: radial-gradient(circle at 30% 30%, #2a2124 0%, #120d0f 100%);
-      border: 1px solid #423034;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.7), inset 0 1px 1px rgba(255, 255, 255, 0.12);
-      color: #f3ecec;
+      background: #17171a;
+      border: 1px solid #2e2e33;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.6);
+      color: #e4e4e7;
       transition: all 0.18s ease;
     }
 
     @media (hover: hover) {
       .btn-skip:hover {
-        border-color: #dc2626;
-        box-shadow: 0 0 12px rgba(220, 38, 38, 0.35);
+        border-color: #991b1b;
+        box-shadow: 0 0 10px rgba(153, 27, 27, 0.35);
       }
 
       .btn-play-main:hover {
-        box-shadow: 0 0 32px rgba(239, 68, 68, 0.8), inset 0 0 18px rgba(239, 68, 68, 0.5);
+        border-color: #dc2626;
+        box-shadow: 0 0 18px rgba(220, 38, 38, 0.35);
       }
     }
 
     .btn-skip.btn-glow {
-      border-color: #dc2626;
-      box-shadow: 0 0 12px rgba(220, 38, 38, 0.35);
+      border-color: #991b1b;
+      box-shadow: 0 0 10px rgba(153, 27, 27, 0.35);
     }
 
     .btn-skip:active {
@@ -252,15 +251,16 @@
       width: 74px;
       height: 74px;
       border-radius: 9999px;
-      background: radial-gradient(circle at 35% 30%, #8c1922 0%, #450a0a 75%);
-      border: 2px solid #ef4444;
-      box-shadow: 0 0 24px rgba(220, 38, 38, 0.6), inset 0 0 14px rgba(239, 68, 68, 0.35);
+      background: #1c1315;
+      border: 2px solid rgba(220, 38, 38, 0.75);
+      box-shadow: 0 0 14px rgba(220, 38, 38, 0.22);
       color: #ffffff;
       transition: all 0.18s ease;
     }
 
     .btn-play-main.btn-glow {
-      box-shadow: 0 0 32px rgba(239, 68, 68, 0.8), inset 0 0 18px rgba(239, 68, 68, 0.5);
+      border-color: #dc2626;
+      box-shadow: 0 0 18px rgba(220, 38, 38, 0.35);
     }
 
     .btn-play-main:active {
@@ -290,12 +290,12 @@
 
     .bezel-bracket {
       position: absolute;
-      width: 28px;
-      height: 28px;
-      border: 2.5px solid #ef4444;
+      width: 24px;
+      height: 24px;
+      border: 2px solid rgba(220, 38, 38, 0.7);
       pointer-events: none;
       z-index: 10;
-      filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.85));
+      filter: drop-shadow(0 0 4px rgba(220, 38, 38, 0.4));
     }
 
     .bezel-bracket.tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 16px; }
@@ -321,9 +321,9 @@
     }
 
     .status-pill {
-      background: linear-gradient(180deg, #1b1416 0%, #100c0d 100%);
-      border: 1px solid #382529;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      background: #121215;
+      border: 1px solid #28282d;
+      box-shadow: none;
     }
 
     .queue-item {
