@@ -1169,6 +1169,84 @@
     document.querySelectorAll('.icon-toggle').forEach(btn => {
       btn.addEventListener('click', () => btn.blur());
     });
+
+    // --- Tap-Anywhere 10-Second Voice Commands ---
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    function playArabicAtIndex(startIndex = 0) {
+      arabicPresetBtn.classList.add('active');
+      englishPresetBtn.classList.remove('active');
+      playlistUrlInput.value = ARABIC_PLAYLIST_URL;
+      playlistId = extractPlaylistId(ARABIC_PLAYLIST_URL);
+      isYouTubeMix = false;
+
+      if (player && player.loadPlaylist) {
+        player.loadPlaylist({ list: playlistId, listType: 'playlist', index: startIndex });
+      }
+      fetchPlaylist(playlistId);
+      currentVideoIndex = startIndex;
+    }
+
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.lang = 'en-US';
+      recognition.interimResults = false;
+
+      let isListening = false;
+      let listenTimer = null;
+
+      function startListeningFor10s() {
+        if (isListening) return;
+        try {
+          recognition.start();
+          isListening = true;
+          clearTimeout(listenTimer);
+          listenTimer = setTimeout(() => {
+            try { recognition.stop(); } catch (e) {}
+            isListening = false;
+          }, 10000); // 10 seconds
+        } catch (e) {
+          isListening = false;
+        }
+      }
+
+      recognition.onresult = (event) => {
+        const last = event.results[event.results.length - 1];
+        const transcript = last[0].transcript.toLowerCase().trim();
+        console.log('Voice command heard:', transcript);
+
+        if (transcript.includes('english')) {
+          englishPresetBtn.click();
+          clearTimeout(listenTimer);
+          try { recognition.stop(); } catch (e) {}
+        } else if (transcript.includes('quran') || transcript.includes('koran')) {
+          arabicPresetBtn.click();
+          clearTimeout(listenTimer);
+          try { recognition.stop(); } catch (e) {}
+        } else if (transcript.includes('arabic')) {
+          playArabicAtIndex(2); // 3rd video in the Arabic playlist
+          clearTimeout(listenTimer);
+          try { recognition.stop(); } catch (e) {}
+        }
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        clearTimeout(listenTimer);
+      };
+
+      recognition.onerror = () => {
+        isListening = false;
+        clearTimeout(listenTimer);
+      };
+
+      // Tap anywhere on the screen (except buttons/inputs) to listen for 10 seconds
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('button, input, a, .queue-item')) return;
+        startListeningFor10s();
+      });
+    }
   </script>
 </body>
 </html>
