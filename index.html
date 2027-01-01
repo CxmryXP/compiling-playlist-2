@@ -326,31 +326,6 @@
       box-shadow: none;
     }
 
-    .btn-mic {
-      width: 40px;
-      height: 40px;
-      border-radius: 9999px;
-      background: #151518;
-      border: 1px solid #2b2b30;
-      color: #a1a1aa;
-      transition: all 0.2s ease;
-    }
-
-    @media (hover: hover) {
-      .btn-mic:hover {
-        border-color: rgba(220, 38, 38, 0.55);
-        color: #f4f4f5;
-      }
-    }
-
-    .btn-mic.listening {
-      background: #231214;
-      border-color: #ef4444;
-      color: #ef4444;
-      box-shadow: 0 0 12px rgba(239, 68, 68, 0.45);
-      animation: livePulse 1s ease-in-out infinite;
-    }
-
     .queue-item {
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       transition: background 0.18s ease;
@@ -389,18 +364,13 @@
   <div class="max-w-md lg:max-w-5xl mx-auto min-h-screen flex flex-col pb-8">
 
     <!-- Header -->
-    <header class="pt-3 pb-2 px-4 flex items-center justify-between">
-      <div class="flex-1 text-center pl-10">
-        <h1 class="font-display text-3xl font-bold tracking-widest text-white title-glow leading-none">
-          YOUTUBE
-        </h1>
-        <p class="font-display text-sm font-semibold tracking-[0.22em] text-zinc-300 mt-1">
-          PLAYLIST PLAYER
-        </p>
-      </div>
-      <button id="voiceBtn" class="btn-mic flex-shrink-0 flex items-center justify-center" title="Voice Control">
-        <i class="fas fa-microphone text-base"></i>
-      </button>
+    <header class="pt-3 pb-2 text-center px-4">
+      <h1 class="font-display text-3xl font-bold tracking-widest text-white title-glow leading-none">
+        YOUTUBE
+      </h1>
+      <p class="font-display text-sm font-semibold tracking-[0.22em] text-zinc-300 mt-1">
+        PLAYLIST PLAYER
+      </p>
     </header>
 
     <!-- URL Input Bar -->
@@ -1200,98 +1170,6 @@
       btn.addEventListener('click', () => btn.blur());
     });
 
-    // --- Header Mic Button Voice Commands ---
-    const voiceBtn = document.getElementById('voiceBtn');
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-
-    function playArabicAtIndex(startIndex = 0) {
-      arabicPresetBtn.classList.add('active');
-      englishPresetBtn.classList.remove('active');
-      playlistUrlInput.value = ARABIC_PLAYLIST_URL;
-      playlistId = extractPlaylistId(ARABIC_PLAYLIST_URL);
-      isYouTubeMix = false;
-
-      if (player && player.loadPlaylist) {
-        player.loadPlaylist({ list: playlistId, listType: 'playlist', index: startIndex });
-      }
-      fetchPlaylist(playlistId);
-      currentVideoIndex = startIndex;
-    }
-
-    if (SpeechRecognition && voiceBtn) {
-      const recognition = new SpeechRecognition();
-      recognition.continuous = false;
-      recognition.lang = 'en-US';
-      recognition.interimResults = false;
-
-      let isListening = false;
-      let listenTimer = null;
-      let prevStatusText = '';
-
-      function stopListening() {
-        clearTimeout(listenTimer);
-        isListening = false;
-        voiceBtn.classList.remove('listening');
-        voiceBtn.blur();
-        try { recognition.stop(); } catch (e) {}
-        if (playerStatus.textContent === 'LISTENING...') {
-          playerStatus.textContent = prevStatusText || 'NOT PLAYING';
-        }
-      }
-
-      function startListening() {
-        if (isListening) {
-          stopListening();
-          return;
-        }
-        try {
-          prevStatusText = playerStatus.textContent;
-          recognition.start();
-          isListening = true;
-          voiceBtn.classList.add('listening');
-          playerStatus.textContent = 'LISTENING...';
-
-          clearTimeout(listenTimer);
-          listenTimer = setTimeout(stopListening, 10000);
-        } catch (e) {
-          isListening = false;
-          voiceBtn.classList.remove('listening');
-          playerStatus.textContent = 'MIC ERR';
-        }
-      }
-
-      voiceBtn.addEventListener('click', startListening);
-
-      recognition.onresult = (event) => {
-        const transcript = event.results[0][0].transcript.toLowerCase().trim();
-        console.log('Voice command heard:', transcript);
-
-        if (transcript.includes('english')) {
-          englishPresetBtn.click();
-        } else if (transcript.includes('quran') || transcript.includes('koran')) {
-          arabicPresetBtn.click();
-        } else if (transcript.includes('arabic')) {
-          playArabicAtIndex(2);
-        }
-        stopListening();
-      };
-
-      recognition.onerror = (event) => {
-        stopListening();
-        playerStatus.textContent = 'MIC: ' + event.error.toUpperCase();
-        setTimeout(() => {
-          if (playerStatus.textContent.startsWith('MIC:')) {
-            playerStatus.textContent = prevStatusText || 'NOT PLAYING';
-          }
-        }, 2500);
-      };
-
-      recognition.onend = () => {
-        if (isListening) stopListening();
-      };
-    } else if (voiceBtn) {
-      voiceBtn.style.display = 'none';
-    }
   </script>
 </body>
 </html>
