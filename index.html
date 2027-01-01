@@ -1170,7 +1170,7 @@
       btn.addEventListener('click', () => btn.blur());
     });
 
-    // --- Tap-Anywhere 10-Second Voice Commands ---
+    // --- Tap-Anywhere 10-Second Voice Commands (iOS Safari fix) ---
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
     function playArabicAtIndex(startIndex = 0) {
@@ -1189,63 +1189,77 @@
 
     if (SpeechRecognition) {
       const recognition = new SpeechRecognition();
-      recognition.continuous = true;
+      recognition.continuous = false; // iOS Safari handles false much better than true
       recognition.lang = 'en-US';
       recognition.interimResults = false;
 
       let isListening = false;
       let listenTimer = null;
+      let prevStatusText = '';
+
+      function stopListening() {
+        clearTimeout(listenTimer);
+        isListening = false;
+        try { recognition.stop(); } catch (e) {}
+        if (playerStatus.textContent === 'LISTENING...') {
+          playerStatus.textContent = prevStatusText || 'NOT PLAYING';
+        }
+      }
 
       function startListeningFor10s() {
         if (isListening) return;
         try {
+          prevStatusText = playerStatus.textContent;
           recognition.start();
           isListening = true;
+          playerStatus.textContent = 'LISTENING...';
+
           clearTimeout(listenTimer);
-          listenTimer = setTimeout(() => {
-            try { recognition.stop(); } catch (e) {}
-            isListening = false;
-          }, 10000); // 10 seconds
+          listenTimer = setTimeout(stopListening, 10000);
         } catch (e) {
           isListening = false;
+          playerStatus.textContent = 'MIC ERR: ' + (e.name || 'BLOCKED');
         }
       }
 
       recognition.onresult = (event) => {
-        const last = event.results[event.results.length - 1];
-        const transcript = last[0].transcript.toLowerCase().trim();
+        const transcript = event.results[0][0].transcript.toLowerCase().trim();
         console.log('Voice command heard:', transcript);
 
         if (transcript.includes('english')) {
           englishPresetBtn.click();
-          clearTimeout(listenTimer);
-          try { recognition.stop(); } catch (e) {}
         } else if (transcript.includes('quran') || transcript.includes('koran')) {
           arabicPresetBtn.click();
-          clearTimeout(listenTimer);
-          try { recognition.stop(); } catch (e) {}
         } else if (transcript.includes('arabic')) {
-          playArabicAtIndex(2); // 3rd video in the Arabic playlist
-          clearTimeout(listenTimer);
-          try { recognition.stop(); } catch (e) {}
+          playArabicAtIndex(2);
         }
+        stopListening();
+      };
+
+      recognition.onerror = (event) => {
+        isListening = false;
+        clearTimeout(listenTimer);
+        playerStatus.textContent = 'MIC: ' + event.error.toUpperCase();
+        setTimeout(() => {
+          if (playerStatus.textContent.startsWith('MIC:')) {
+            playerStatus.textContent = prevStatusText || 'NOT PLAYING';
+          }
+        }, 2500);
       };
 
       recognition.onend = () => {
-        isListening = false;
-        clearTimeout(listenTimer);
+        if (isListening) stopListening();
       };
 
-      recognition.onerror = () => {
-        isListening = false;
-        clearTimeout(listenTimer);
-      };
-
-      // Tap anywhere on the screen (except buttons/inputs) to listen for 10 seconds
-      document.addEventListener('click', (e) => {
+      function handleScreenTap(e) {
         if (e.target.closest('button, input, a, .queue-item')) return;
         startListeningFor10s();
-      });
+      }
+
+      // Use both pointerdown (works on iOS empty background) and click
+      document.addEventListener('pointerdown', handleScreenTap, { passive: true });
+    } else {
+      playerStatus.textContent = 'NO VOICE API';
     }
   </script>
 </body>
