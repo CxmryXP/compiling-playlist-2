@@ -326,6 +326,31 @@
       box-shadow: none;
     }
 
+    .btn-mic {
+      width: 40px;
+      height: 40px;
+      border-radius: 9999px;
+      background: #151518;
+      border: 1px solid #2b2b30;
+      color: #a1a1aa;
+      transition: all 0.2s ease;
+    }
+
+    @media (hover: hover) {
+      .btn-mic:hover {
+        border-color: rgba(220, 38, 38, 0.55);
+        color: #f4f4f5;
+      }
+    }
+
+    .btn-mic.listening {
+      background: #231214;
+      border-color: #ef4444;
+      color: #ef4444;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.45);
+      animation: livePulse 1s ease-in-out infinite;
+    }
+
     .queue-item {
       border-bottom: 1px solid rgba(255, 255, 255, 0.06);
       transition: background 0.18s ease;
@@ -364,13 +389,18 @@
   <div class="max-w-md lg:max-w-5xl mx-auto min-h-screen flex flex-col pb-8">
 
     <!-- Header -->
-    <header class="pt-3 pb-2 text-center px-4">
-      <h1 class="font-display text-3xl font-bold tracking-widest text-white title-glow leading-none">
-        YOUTUBE
-      </h1>
-      <p class="font-display text-sm font-semibold tracking-[0.22em] text-zinc-300 mt-1">
-        PLAYLIST PLAYER
-      </p>
+    <header class="pt-3 pb-2 px-4 flex items-center justify-between">
+      <div class="flex-1 text-center pl-10">
+        <h1 class="font-display text-3xl font-bold tracking-widest text-white title-glow leading-none">
+          YOUTUBE
+        </h1>
+        <p class="font-display text-sm font-semibold tracking-[0.22em] text-zinc-300 mt-1">
+          PLAYLIST PLAYER
+        </p>
+      </div>
+      <button id="voiceBtn" class="btn-mic flex-shrink-0 flex items-center justify-center" title="Voice Control">
+        <i class="fas fa-microphone text-base"></i>
+      </button>
     </header>
 
     <!-- URL Input Bar -->
@@ -1170,7 +1200,8 @@
       btn.addEventListener('click', () => btn.blur());
     });
 
-    // --- Tap-Anywhere 10-Second Voice Commands (iOS Safari fix) ---
+    // --- Header Mic Button Voice Commands ---
+    const voiceBtn = document.getElementById('voiceBtn');
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
 
     function playArabicAtIndex(startIndex = 0) {
@@ -1187,9 +1218,9 @@
       currentVideoIndex = startIndex;
     }
 
-    if (SpeechRecognition) {
+    if (SpeechRecognition && voiceBtn) {
       const recognition = new SpeechRecognition();
-      recognition.continuous = false; // iOS Safari handles false much better than true
+      recognition.continuous = false;
       recognition.lang = 'en-US';
       recognition.interimResults = false;
 
@@ -1200,27 +1231,36 @@
       function stopListening() {
         clearTimeout(listenTimer);
         isListening = false;
+        voiceBtn.classList.remove('listening');
+        voiceBtn.blur();
         try { recognition.stop(); } catch (e) {}
         if (playerStatus.textContent === 'LISTENING...') {
           playerStatus.textContent = prevStatusText || 'NOT PLAYING';
         }
       }
 
-      function startListeningFor10s() {
-        if (isListening) return;
+      function startListening() {
+        if (isListening) {
+          stopListening();
+          return;
+        }
         try {
           prevStatusText = playerStatus.textContent;
           recognition.start();
           isListening = true;
+          voiceBtn.classList.add('listening');
           playerStatus.textContent = 'LISTENING...';
 
           clearTimeout(listenTimer);
           listenTimer = setTimeout(stopListening, 10000);
         } catch (e) {
           isListening = false;
-          playerStatus.textContent = 'MIC ERR: ' + (e.name || 'BLOCKED');
+          voiceBtn.classList.remove('listening');
+          playerStatus.textContent = 'MIC ERR';
         }
       }
+
+      voiceBtn.addEventListener('click', startListening);
 
       recognition.onresult = (event) => {
         const transcript = event.results[0][0].transcript.toLowerCase().trim();
@@ -1237,8 +1277,7 @@
       };
 
       recognition.onerror = (event) => {
-        isListening = false;
-        clearTimeout(listenTimer);
+        stopListening();
         playerStatus.textContent = 'MIC: ' + event.error.toUpperCase();
         setTimeout(() => {
           if (playerStatus.textContent.startsWith('MIC:')) {
@@ -1250,16 +1289,8 @@
       recognition.onend = () => {
         if (isListening) stopListening();
       };
-
-      function handleScreenTap(e) {
-        if (e.target.closest('button, input, a, .queue-item')) return;
-        startListeningFor10s();
-      }
-
-      // Use both pointerdown (works on iOS empty background) and click
-      document.addEventListener('pointerdown', handleScreenTap, { passive: true });
-    } else {
-      playerStatus.textContent = 'NO VOICE API';
+    } else if (voiceBtn) {
+      voiceBtn.style.display = 'none';
     }
   </script>
 </body>
